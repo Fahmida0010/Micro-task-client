@@ -68,6 +68,16 @@ const ManageUsers = () => {
   }, []);
 
   const handleDelete = (id) => {
+    const targetUser = users.find((u) => u._id === id);
+    if (targetUser?.role === "admin") {
+      Swal.fire({
+        icon: "info",
+        title: "Locked",
+        text: "Admin user cannot be deleted manually.",
+      });
+      return;
+    }
+
     Swal.fire({
       title: "Are you sure?",
       text: "You won't be able to revert this!",
@@ -87,6 +97,16 @@ const ManageUsers = () => {
   };
 
   const handleRoleChange = (id, role) => {
+    const targetUser = users.find((u) => u._id === id);
+    if (targetUser?.role === "admin") {
+      Swal.fire({
+        icon: "info",
+        title: "Locked",
+        text: "Admin role cannot be changed manually.",
+      });
+      return;
+    }
+
     axiosSecure.patch(`/users/role/${id}`, { role }).then(() => {
       setUsers(users.map((u) => (u._id === id ? { ...u, role } : u)));
       Swal.fire({
@@ -143,8 +163,9 @@ const ManageUsers = () => {
 
                     <button
                       onClick={() => handleDelete(user._id)}
-                      className="p-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-all active:scale-95 cursor-pointer"
-                      title="Delete User"
+                      disabled={user.role === "admin"}
+                      className="p-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-all active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                      title={user.role === "admin" ? "Admin cannot be deleted" : "Delete User"}
                     >
                       <FaTrashAlt size={20} />
                     </button>
@@ -160,8 +181,9 @@ const ManageUsers = () => {
                       <div className="relative">
                         <select
                           value={user.role}
+                          disabled={user.role === "admin"}
                           onChange={(e) => handleRoleChange(user._id, e.target.value)}
-                          className="bg-white dark:bg-gray-800 border-2 border-indigo-200 dark:border-gray-700 text-indigo-700 dark:text-indigo-300 text-sm rounded-xl px-4 py-2 pr-10 focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500 focus:border-indigo-400 dark:focus:border-indigo-500 outline-none cursor-pointer shadow-sm"
+                          className="bg-white dark:bg-gray-800 border-2 border-indigo-200 dark:border-gray-700 text-indigo-700 dark:text-indigo-300 text-sm rounded-xl px-4 py-2 pr-10 focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500 focus:border-indigo-400 dark:focus:border-indigo-500 outline-none cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
                         >
                           <option value="admin" className="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">Admin</option>
                           <option value="buyer" className="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">Buyer</option>
@@ -221,8 +243,9 @@ const ManageUsers = () => {
                         <div className="relative inline-block w-40">
                           <select
                             value={user.role}
+                            disabled={user.role === "admin"}
                             onChange={(e) => handleRoleChange(user._id, e.target.value)}
-                            className="w-full bg-white dark:bg-gray-800 border-2 border-indigo-200 dark:border-gray-700 text-indigo-700 dark:text-indigo-300 rounded-xl px-4 py-2 pr-10 focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500 focus:border-indigo-400 dark:focus:border-indigo-500 outline-none cursor-pointer shadow-sm"
+                            className="w-full bg-white dark:bg-gray-800 border-2 border-indigo-200 dark:border-gray-700 text-indigo-700 dark:text-indigo-300 rounded-xl px-4 py-2 pr-10 focus:ring-2 focus:ring-indigo-400 dark:focus:ring-indigo-500 focus:border-indigo-400 dark:focus:border-indigo-500 outline-none cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
                           >
                             <option value="admin" className="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">Admin</option>
                             <option value="buyer" className="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">Buyer</option>
@@ -234,8 +257,9 @@ const ManageUsers = () => {
                       <td className="px-6 py-4 text-center">
                         <button
                           onClick={() => handleDelete(user._id)}
-                          className="p-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-all active:scale-95 shadow-sm cursor-pointer"
-                          title="Delete User"
+                          disabled={user.role === "admin"}
+                          className="p-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition-all active:scale-95 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                          title={user.role === "admin" ? "Admin cannot be deleted" : "Delete User"}
                         >
                           <FaTrashAlt size={20} />
                         </button>
